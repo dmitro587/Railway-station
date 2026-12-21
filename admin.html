@@ -8,171 +8,47 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f0f2f5;
-            padding: 20px;
-        }
-        body.dark {
-            background: #1a1a2e;
-            color: #eee;
-        }
         :root {
             --bg: #f0f2f5;
-            --card: white;
-            --text: #333;
-            --border: #ddd;
+            --card: #ffffff;
+            --text: #333333;
+            --border: #dddddd;
             --btn: #0066cc;
             --header: #003366;
         }
         body.dark {
             --bg: #1a1a2e;
             --card: #16213e;
-            --text: #eee;
+            --text: #eeeeee;
             --border: #2c3e50;
-            --btn: #0f3460;
+            --btn: #e94560;
             --header: #0f3460;
         }
-        body { background: var(--bg); color: var(--text); }
-        
-        header {
-            background: var(--header);
-            color: white;
-            padding: 15px 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-right: 15px;
-            padding: 5px 10px;
-            border-radius: 5px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+        header { background: var(--header); color: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; }
+        nav a { color: white; text-decoration: none; margin-right: 15px; padding: 5px 10px; border-radius: 5px; }
         nav a:hover { background: rgba(255,255,255,0.2); }
-        
-        main {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: var(--card);
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-        
-        .admin-layout {
-            display: flex;
-            gap: 30px;
-            flex-wrap: wrap;
-        }
-        .form-section {
-            flex: 1;
-            min-width: 300px;
-        }
-        .list-section {
-            flex: 2;
-            min-width: 400px;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text);
-        }
-        
-        button {
-            background: var(--btn);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-right: 10px;
-        }
-        button:hover { opacity: 0.8; }
+        main { max-width: 1200px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .admin-layout { display: flex; gap: 30px; flex-wrap: wrap; }
+        .form-section { flex: 1; min-width: 300px; }
+        .list-section { flex: 2; min-width: 400px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+        button { background: var(--btn); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-right: 10px; }
+        button:hover { opacity: 0.85; }
         .btn-danger { background: #dc3545; }
         .btn-warning { background: #ffc107; color: #333; }
         .btn-success { background: #28a745; }
-        
-        .route-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .route-info {
-            flex: 1;
-        }
-        .route-actions {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #999;
-        }
-        
-        .theme-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--btn);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 20px;
-        }
-        
-        /* Стилі для форми входу */
-        .login-container {
-            max-width: 400px;
-            margin: 50px auto;
-            background: var(--card);
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-        }
-        .login-container input {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text);
-            font-size: 16px;
-        }
-        .login-container button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-        }
-        .error-msg {
-            color: #dc3545;
-            margin-top: 10px;
-        }
-        
+        .route-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .route-info { flex: 1; }
+        .route-actions { display: flex; gap: 10px; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        .theme-btn { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: var(--btn); color: white; border: none; cursor: pointer; font-size: 20px; }
+        .login-container { max-width: 400px; margin: 50px auto; background: var(--card); padding: 30px; border-radius: 15px; text-align: center; }
+        .login-container input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 16px; }
+        .login-container button { width: 100%; padding: 12px; margin-top: 10px; }
+        .error-msg { color: #dc3545; margin-top: 10px; }
         @media (max-width: 768px) {
             .admin-layout { flex-direction: column; }
             .route-card { flex-direction: column; gap: 10px; }
@@ -194,7 +70,6 @@
 
         <main>
             <div class="admin-layout">
-                <!-- Форма додавання/редагування -->
                 <div class="form-section">
                     <h2 id="formTitle">➕ Додати новий маршрут</h2>
                     <form id="routeForm">
@@ -236,7 +111,6 @@
                     </form>
                 </div>
 
-                <!-- Список маршрутів -->
                 <div class="list-section">
                     <h2>📋 Список маршрутів (<span id="routesCount">0</span>)</h2>
                     <div id="routesList"></div>
@@ -245,7 +119,6 @@
         </main>
     </div>
 
-    <!-- Форма входу для адміна -->
     <div id="loginSection" class="login-container">
         <h2>🔐 Вхід в адмін-панель</h2>
         <input type="text" id="adminLogin" placeholder="Логін">
@@ -255,60 +128,12 @@
         <p style="margin-top: 15px;"><a href="index.html">← Повернутися на головну</a></p>
     </div>
 
-    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
 
     <script>
-        // ========== ДАНІ ДЛЯ ВХОДУ (змініть на свої) ==========
-        const ADMIN_CREDENTIALS = {
-            login: "admin",
-            password: "admin123"
-        };
-        
-        // ========== ПЕРЕВІРКА ЧИ АДМІН ЗАЛОГІНЕНИЙ ==========
-        function isAdminLoggedIn() {
-            return localStorage.getItem('admin_logged_in') === 'true';
-        }
-        
-        // ========== ВИХІД ==========
-        window.logout = function() {
-            localStorage.removeItem('admin_logged_in');
-            Swal.fire('Ви вийшли', 'До побачення!', 'info').then(() => {
-                location.reload();
-            });
-        };
-        
-        // ========== ПЕРЕВІРКА ЛОГІНУ ==========
-        window.checkAdminLogin = function() {
-            const login = document.getElementById('adminLogin').value;
-            const password = document.getElementById('adminPassword').value;
-            const errorDiv = document.getElementById('loginError');
-            
-            if (login === ADMIN_CREDENTIALS.login && password === ADMIN_CREDENTIALS.password) {
-                localStorage.setItem('admin_logged_in', 'true');
-                Swal.fire('Успіх!', 'Вітаємо в адмін панелі!', 'success').then(() => {
-                    location.reload();
-                });
-            } else {
-                errorDiv.innerText = '❌ Невірний логін або пароль';
-            }
-        };
-        
-        // ========== ПОКАЗУЄМО ПРАВИЛЬНИЙ ІНТЕРФЕЙС ==========
-        function showAdminInterface() {
-            if (isAdminLoggedIn()) {
-                document.getElementById('adminContent').style.display = 'block';
-                document.getElementById('loginSection').style.display = 'none';
-                renderRoutes();
-            } else {
-                document.getElementById('adminContent').style.display = 'none';
-                document.getElementById('loginSection').style.display = 'block';
-            }
-        }
-        
-        // ========== КЛЮЧІ ДЛЯ LOCALSTORAGE ==========
+        const ADMIN_CREDENTIALS = { login: "admin", password: "admin123" };
         const ROUTES_KEY = 'railway_routes';
-        
-        // ========== ПОЧАТКОВІ МАРШРУТИ ==========
+
         const defaultRoutes = [
             { id: 1, from: "Київ", to: "Львів", time: "08:00", price: 450, duration: "5 год", distance: "540 км", rating: 4.5, stops: ["Житомир", "Рівне"] },
             { id: 2, from: "Київ", to: "Одеса", time: "09:30", price: 420, duration: "4.5 год", distance: "480 км", rating: 4.8, stops: ["Біла Церква", "Умань"] },
@@ -316,108 +141,148 @@
             { id: 4, from: "Київ", to: "Дніпро", time: "10:00", price: 350, duration: "4 год", distance: "440 км", rating: 4.3, stops: ["Кременчук"] },
             { id: 5, from: "Львів", to: "Київ", time: "07:00", price: 460, duration: "5.5 год", distance: "540 км", rating: 4.7, stops: ["Рівне", "Житомир"] }
         ];
-        
-        // ========== ФУНКЦІЇ РОБОТИ З LOCALSTORAGE ==========
+
+        function safeParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function isAdminLoggedIn() {
+            return localStorage.getItem('admin_logged_in') === 'true';
+        }
+
+        window.logout = function() {
+            localStorage.removeItem('admin_logged_in');
+            Swal.fire('Ви вийшли', 'До побачення!', 'info').then(() => location.reload());
+        };
+
+        window.checkAdminLogin = function() {
+            const login = document.getElementById('adminLogin').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (login === ADMIN_CREDENTIALS.login && password === ADMIN_CREDENTIALS.password) {
+                localStorage.setItem('admin_logged_in', 'true');
+                Swal.fire('Успіх!', 'Вітаємо в адмін панелі!', 'success').then(() => location.reload());
+            } else {
+                errorDiv.innerText = '❌ Невірний логін або пароль';
+            }
+        };
+
+        function showAdminInterface() {
+            const loggedIn = isAdminLoggedIn();
+            document.getElementById('adminContent').style.display = loggedIn ? 'block' : 'none';
+            document.getElementById('loginSection').style.display = loggedIn ? 'none' : 'block';
+            if (loggedIn) renderRoutes();
+        }
+
         function getRoutes() {
             const saved = localStorage.getItem(ROUTES_KEY);
-            if (saved) {
-                return JSON.parse(saved);
-            } else {
+            if (!saved) {
                 localStorage.setItem(ROUTES_KEY, JSON.stringify(defaultRoutes));
                 return [...defaultRoutes];
             }
+            const parsed = safeParse(ROUTES_KEY, null);
+            return Array.isArray(parsed) ? parsed : [...defaultRoutes];
         }
-        
+
         function saveRoutes(routes) {
             localStorage.setItem(ROUTES_KEY, JSON.stringify(routes));
         }
-        
+
+        function normalizeStops(stops) {
+            if (Array.isArray(stops)) return stops.map(s => String(s).trim()).filter(Boolean);
+            if (!stops) return [];
+            return String(stops).split(',').map(s => s.trim()).filter(Boolean);
+        }
+
         function addRoute(route) {
             const routes = getRoutes();
-            const newId = routes.length > 0 ? Math.max(...routes.map(r => r.id)) + 1 : 1;
-            const newRoute = {
-                ...route,
-                id: newId,
-                stops: route.stops ? (Array.isArray(route.stops) ? route.stops : route.stops.split(',').map(s => s.trim())) : []
-            };
-            routes.push(newRoute);
+            const maxId = routes.reduce((max, r) => Math.max(max, Number(r.id) || 0), 0);
+            routes.push({ ...route, id: maxId + 1, stops: normalizeStops(route.stops) });
             saveRoutes(routes);
             return routes;
         }
-        
+
         function updateRoute(id, updatedRoute) {
             const routes = getRoutes();
-            const index = routes.findIndex(r => r.id === parseInt(id));
+            const index = routes.findIndex(r => Number(r.id) === Number(id));
             if (index !== -1) {
-                routes[index] = {
-                    ...routes[index],
-                    ...updatedRoute,
-                    stops: updatedRoute.stops ? (Array.isArray(updatedRoute.stops) ? updatedRoute.stops : updatedRoute.stops.split(',').map(s => s.trim())) : []
-                };
+                routes[index] = { ...routes[index], ...updatedRoute, stops: normalizeStops(updatedRoute.stops) };
                 saveRoutes(routes);
             }
             return routes;
         }
-        
+
         function deleteRoute(id) {
-            const routes = getRoutes().filter(r => r.id !== parseInt(id));
+            const routes = getRoutes().filter(r => Number(r.id) !== Number(id));
             saveRoutes(routes);
             return routes;
         }
-        
-        // ========== ВІДОБРАЖЕННЯ СПИСКУ ==========
+
         function renderRoutes() {
             const routes = getRoutes();
             const container = document.getElementById('routesList');
             const countSpan = document.getElementById('routesCount');
-            
             if (!container) return;
-            
+
             countSpan.innerText = routes.length;
-            
             if (routes.length === 0) {
                 container.innerHTML = '<div class="empty-state">📭 Немає маршрутів. Додайте перший!</div>';
                 return;
             }
-            
-            container.innerHTML = routes.map(route => `
-                <div class="route-card" data-id="${route.id}">
-                    <div class="route-info">
-                        <strong>${route.from} → ${route.to}</strong><br>
-                        🕐 ${route.time} | 💰 ${route.price} грн | ⏱ ${route.duration} | 📏 ${route.distance}<br>
-                        ⭐ ${route.rating || 0} | 📍 Зупинки: ${Array.isArray(route.stops) ? route.stops.join(', ') : route.stops || 'немає'}
+
+            container.innerHTML = routes.map(route => {
+                const stopsText = normalizeStops(route.stops).join(', ') || 'немає';
+                return `
+                    <div class="route-card" data-id="${Number(route.id)}">
+                        <div class="route-info">
+                            <strong>${escapeHtml(route.from)} → ${escapeHtml(route.to)}</strong><br>
+                            🕐 ${escapeHtml(route.time)} | 💰 ${Number(route.price) || 0} грн | ⏱ ${escapeHtml(route.duration || '')} | 📏 ${escapeHtml(route.distance || '')}<br>
+                            ⭐ ${Number(route.rating) || 0} | 📍 Зупинки: ${escapeHtml(stopsText)}
+                        </div>
+                        <div class="route-actions">
+                            <button class="btn-warning" onclick="editRoute(${Number(route.id)})">✏ Редагувати</button>
+                            <button class="btn-danger" onclick="confirmDelete(${Number(route.id)})">🗑 Видалити</button>
+                        </div>
                     </div>
-                    <div class="route-actions">
-                        <button class="btn-warning" onclick="editRoute(${route.id})">✏ Редагувати</button>
-                        <button class="btn-danger" onclick="confirmDelete(${route.id})">🗑 Видалити</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
-        
-        // ========== РЕДАГУВАННЯ ==========
+
         window.editRoute = function(id) {
-            const routes = getRoutes();
-            const route = routes.find(r => r.id === id);
+            const route = getRoutes().find(r => Number(r.id) === Number(id));
             if (!route) return;
-            
+
             document.getElementById('formTitle').innerText = '✏ Редагувати маршрут';
             document.getElementById('routeId').value = route.id;
-            document.getElementById('fromCity').value = route.from;
-            document.getElementById('toCity').value = route.to;
-            document.getElementById('time').value = route.time;
-            document.getElementById('price').value = route.price;
+            document.getElementById('fromCity').value = route.from || '';
+            document.getElementById('toCity').value = route.to || '';
+            document.getElementById('time').value = route.time || '';
+            document.getElementById('price').value = Number(route.price) || 0;
             document.getElementById('duration').value = route.duration || '';
             document.getElementById('distance').value = route.distance || '';
-            document.getElementById('rating').value = route.rating || 0;
-            document.getElementById('stops').value = Array.isArray(route.stops) ? route.stops.join(', ') : route.stops || '';
-            
+            document.getElementById('rating').value = Number(route.rating) || 0;
+            document.getElementById('stops').value = normalizeStops(route.stops).join(', ');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
-        
-        // ========== ВИДАЛЕННЯ ==========
+
         window.confirmDelete = function(id) {
-            const route = getRoutes().find(r => r.id === id);
+            const route = getRoutes().find(r => Number(r.id) === Number(id));
+            if (!route) {
+                renderRoutes();
+                return;
+            }
             Swal.fire({
                 title: 'Видалити маршрут?',
                 text: `${route.from} → ${route.to}`,
@@ -426,7 +291,7 @@
                 confirmButtonColor: '#dc3545',
                 confirmButtonText: 'Так, видалити',
                 cancelButtonText: 'Скасувати'
-            }).then((result) => {
+            }).then(result => {
                 if (result.isConfirmed) {
                     deleteRoute(id);
                     renderRoutes();
@@ -434,39 +299,33 @@
                 }
             });
         };
-        
-        // ========== СКИДАННЯ ФОРМИ ==========
+
         function resetForm() {
             document.getElementById('formTitle').innerText = '➕ Додати новий маршрут';
+            document.getElementById('routeForm').reset();
             document.getElementById('routeId').value = '';
-            document.getElementById('fromCity').value = '';
-            document.getElementById('toCity').value = '';
-            document.getElementById('time').value = '';
-            document.getElementById('price').value = '';
-            document.getElementById('duration').value = '';
-            document.getElementById('distance').value = '';
             document.getElementById('rating').value = '0';
-            document.getElementById('stops').value = '';
         }
-        
-        // ========== ЗБЕРЕЖЕННЯ (CREATE/UPDATE) ==========
+
         const form = document.getElementById('routeForm');
         if (form) {
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                
                 const id = document.getElementById('routeId').value;
+                const parsedPrice = parseInt(document.getElementById('price').value, 10);
+                const parsedRating = parseFloat(document.getElementById('rating').value);
+
                 const routeData = {
-                    from: document.getElementById('fromCity').value,
-                    to: document.getElementById('toCity').value,
+                    from: document.getElementById('fromCity').value.trim(),
+                    to: document.getElementById('toCity').value.trim(),
                     time: document.getElementById('time').value,
-                    price: parseInt(document.getElementById('price').value),
-                    duration: document.getElementById('duration').value,
-                    distance: document.getElementById('distance').value,
-                    rating: parseFloat(document.getElementById('rating').value),
+                    price: Number.isNaN(parsedPrice) ? 0 : Math.max(0, parsedPrice),
+                    duration: document.getElementById('duration').value.trim(),
+                    distance: document.getElementById('distance').value.trim(),
+                    rating: Number.isNaN(parsedRating) ? 0 : Math.min(5, Math.max(0, parsedRating)),
                     stops: document.getElementById('stops').value
                 };
-                
+
                 if (id) {
                     updateRoute(id, routeData);
                     Swal.fire('✅ Оновлено!', 'Маршрут успішно оновлено', 'success');
@@ -474,31 +333,26 @@
                     addRoute(routeData);
                     Swal.fire('✅ Додано!', 'Новий маршрут додано', 'success');
                 }
-                
                 resetForm();
                 renderRoutes();
             });
         }
-        
-        // ========== СКАСУВАННЯ ==========
-        const cancelBtn = document.getElementById('cancelBtn');
-        if (cancelBtn) {
-            cancelBtn.addEventListener('click', () => {
-                resetForm();
-            });
+
+        document.getElementById('cancelBtn')?.addEventListener('click', resetForm);
+
+        function syncThemeIcon() {
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
         }
-        
-        // ========== ТЕМНА ТЕМА ==========
+
         function toggleTheme() {
             document.body.classList.toggle('dark');
             localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            syncThemeIcon();
         }
-        
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark');
-        }
-        
-        // ========== ІНІЦІАЛІЗАЦІЯ ==========
+
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        syncThemeIcon();
         showAdminInterface();
     </script>
 </body>
