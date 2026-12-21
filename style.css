@@ -3,6 +3,7 @@
     --bg: #f0f2f5;
     --card: #ffffff;
     --text: #333333;
+    --muted: #777777;
     --header: #003366;
     --header-text: #ffffff;
     --btn: #0066cc;
@@ -15,6 +16,7 @@ body.dark {
     --bg: #1a1a2e;
     --card: #16213e;
     --text: #eeeeee;
+    --muted: #aaaaaa;
     --header: #0f3460;
     --header-text: #eeeeee;
     --btn: #e94560;
@@ -34,7 +36,7 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: var(--bg);
     color: var(--text);
-    transition: all 0.3s ease;
+    transition: background 0.3s ease, color 0.3s ease;
     line-height: 1.6;
 }
 
@@ -285,81 +287,29 @@ body.dark tr:hover {
 
 /* ========== АДАПТИВНІСТЬ (МОБІЛЬНІ ТЕЛЕФОНИ) ========== */
 @media (max-width: 768px) {
-    main {
-        padding: 1rem;
-    }
-    
-    nav a {
-        font-size: 0.75rem;
-        padding: 0.3rem 0.6rem;
-    }
-    
-    header h1 {
-        font-size: 1.3rem;
-    }
-    
-    h2 {
-        font-size: 1.2rem;
-    }
-    
-    .route-card strong {
-        font-size: 1rem;
-    }
-    
-    button {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.8rem;
-    }
-    
-    th, td {
-        padding: 0.4rem;
-        font-size: 0.75rem;
-    }
-    
-    .seat-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.5rem;
-    }
-    
-    .seat {
-        padding: 0.5rem;
-        font-size: 0.8rem;
-    }
-    
-    .theme-btn {
-        width: 45px;
-        height: 45px;
-        font-size: 1.3rem;
-        bottom: 15px;
-        right: 15px;
-    }
-    
-    #map {
-        height: 350px;
-    }
+    main { padding: 1rem; }
+    nav a { font-size: 0.75rem; padding: 0.3rem 0.6rem; }
+    header h1 { font-size: 1.3rem; }
+    h2 { font-size: 1.2rem; }
+    .route-card strong { font-size: 1rem; }
+    button { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+    th, td { padding: 0.4rem; font-size: 0.75rem; }
+    .seat-grid { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .seat { padding: 0.5rem; font-size: 0.8rem; }
+    .theme-btn { width: 45px; height: 45px; font-size: 1.3rem; bottom: 15px; right: 15px; }
+    #map { height: 350px; }
 }
 
 /* ========== ПЛАНШЕТИ ========== */
 @media (min-width: 769px) and (max-width: 1024px) {
-    main {
-        padding: 1.5rem;
-    }
-    
-    .seat-grid {
-        grid-template-columns: repeat(6, 1fr);
-    }
+    main { padding: 1.5rem; }
+    .seat-grid { grid-template-columns: repeat(6, 1fr); }
 }
 
 /* ========== АНІМАЦІЇ ========== */
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .route-card, .news-item {
@@ -445,7 +395,7 @@ body.dark tr:hover {
     background: var(--btn) !important;
 }
 
-/* =========- ФУТЕР ========== */
+/* ========== ФУТЕР ========== */
 footer {
     text-align: center;
     padding: 1.5rem;
@@ -454,45 +404,7 @@ footer {
     margin-top: 2rem;
 }
 
-/* =========== ФУТЕР ========== */
-
-footer {
-    text-align: center;
-    padding: 1.5rem;
-    background: var(--header);
-    color: var(--header-text);
-    margin-top: 2rem;
-}
-
-/* ========== СТИЛІ ДЛЯ ПОМИЛОК ФОРМ ========== */
-.input-error {
-    border: 2px solid #ff4444 !important;
-    background: rgba(255, 68, 68, 0.05);
-}
-
-.field-error {
-    color: #ff4444;
-    font-size: 12px;
-    margin-top: 4px;
-    display: block;
-}
-
-.status.success {
-    color: #4caf50;
-    background: rgba(76, 175, 80, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    margin-top: 10px;
-}
-
-.status.error {
-    color: #ff4444;
-    background: rgba(255, 68, 68, 0.1);
-    padding: 10px;
-    border-radius: 8px;
-    margin-top: 10px;
-}
-/* ========== СТИЛІ ДЛЯ ПОМИЛОК ФОРМ ========== */
+/* ========== ПОМИЛКИ ФОРМ ========== */
 .input-error {
     border: 2px solid #ff4444 !important;
     background: rgba(255, 68, 68, 0.05);
@@ -530,15 +442,13 @@ footer {
     margin: 20px 0;
 }
 
-.loading-state {
-    color: var(--btn);
-}
+.loading-state { color: var(--btn); }
 
 .loading-spinner {
     display: inline-block;
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(0,102,204,0.3);
+    border: 3px solid rgba(0, 102, 204, 0.3);
     border-radius: 50%;
     border-top-color: var(--btn);
     animation: spin 1s ease-in-out infinite;
@@ -549,13 +459,11 @@ footer {
     to { transform: rotate(360deg); }
 }
 
-.empty-state {
-    color: var(--muted);
-}
+.empty-state { color: var(--muted); }
 
 .error-state {
     color: #ff4444;
-    background: rgba(255,68,68,0.1);
+    background: rgba(255, 68, 68, 0.1);
 }
 
 .retry-btn {
@@ -568,36 +476,4 @@ footer {
     margin-top: 10px;
 }
 
-.retry-btn:hover {
-    background: var(--btn-hover);
-}
-        /* ========== ТЕМНА ТЕМА (ДОДАТКОВО) ========== */
-        body.dark {
-            background: #1a1a2e;
-            color: #eee;
-        }
-        body.dark header {
-            background: #0f3460;
-        }
-        body.dark main {
-            background: #16213e;
-        }
-        body.dark .route-card {
-            background: #1a1a2e;
-            border: 1px solid #2c3e50;
-        }
-        body.dark button {
-            background: #e94560;
-        }
-        body.dark button:hover {
-            background: #c62a48;
-        }
-        body.dark .tag-cloud, body.dark .reviews-carousel {
-            background: #16213e;
-        }
-        body.dark .quick-search input {
-            background: #1a1a2e;
-            border-color: #2c3e50;
-            color: #eee;
-        }
-</style>
+.retry-btn:hover { background: var(--btn-hover); }
