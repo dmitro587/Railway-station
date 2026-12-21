@@ -144,15 +144,28 @@
         <div id="popular-routes"><div class="loading">⏳ Завантаження маршрутів...</div></div>
         <div id="userStatus" class="route-card"></div>
     </main>
-    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
 
     <script>
-        // ========== SUPABASE (УНІКАЛЬНА НАЗВА) ==========
         const SUPABASE_URL = 'https://rvngppzmkhwwbdnauduo.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_2wv2wpymRS-9NcFyqCFWDA_aSUwASzY';
-        const sbClient = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sbClient = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        // ========== ГОДИННИК ==========
+        function safeParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
         function updateDateTime() {
             const now = new Date();
             const dateEl = document.getElementById('currentDate');
@@ -163,11 +176,10 @@
         setInterval(updateDateTime, 1000);
         updateDateTime();
 
-        // ========== СЛАЙДЕР ==========
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
         const dotsContainer = document.getElementById('dots');
-        
+
         function createDots() {
             if (!dotsContainer) return;
             dotsContainer.innerHTML = '';
@@ -185,12 +197,11 @@
         window.prevSlide = function() { currentSlide = (currentSlide - 1 + slides.length) % slides.length; updateSlider(); };
         window.goToSlide = function(index) { currentSlide = index; updateSlider(); };
         createDots();
-        setInterval(() => { nextSlide(); }, 5000);
+        setInterval(() => nextSlide(), 5000);
 
-        // ========== ШВИДКИЙ ПОШУК ==========
         window.quickSearch = function() {
-            const from = document.getElementById('quickFrom')?.value;
-            const to = document.getElementById('quickTo')?.value;
+            const from = document.getElementById('quickFrom')?.value.trim();
+            const to = document.getElementById('quickTo')?.value.trim();
             if (from && to) {
                 localStorage.setItem('search_from', from);
                 localStorage.setItem('search_to', to);
@@ -199,31 +210,32 @@
                 Swal.fire('Введіть міста', 'Будь ласка, введіть "Звідки" та "Куди"', 'info');
             }
         };
+
         window.searchTag = function(from, to) {
             localStorage.setItem('search_from', from);
             localStorage.setItem('search_to', to);
             window.location.href = 'schedule.html';
         };
 
-        // ========== ЛІЧИЛЬНИК ==========
         function updatePassengerCounter() {
-            const stats = JSON.parse(localStorage.getItem('ticket_stats') || '[]');
-            let count = stats.length + 10000;
+            const stats = safeParse('ticket_stats', []);
+            const count = (Array.isArray(stats) ? stats.length : 0) + 10000;
             const counterEl = document.getElementById('passengerCounter');
-            if (counterEl) counterEl.innerText = count.toLocaleString();
+            if (counterEl) counterEl.innerText = count.toLocaleString('uk-UA');
         }
         updatePassengerCounter();
 
-        // ========== МАРШРУТИ З SUPABASE ==========
         async function fetchRoutes() {
-            try {
-                const { data, error } = await sbClient.from('routes').select('*').order('id');
-                if (error) throw error;
-                return data || [];
-            } catch (err) {
-                console.error('Помилка:', err);
-                return [];
+            if (sbClient) {
+                try {
+                    const { data, error } = await sbClient.from('routes').select('*').order('id');
+                    if (!error && Array.isArray(data) && data.length > 0) return data;
+                } catch (err) {
+                    console.warn('Supabase fallback to localStorage:', err);
+                }
             }
+            const localRoutes = safeParse('railway_routes', []);
+            return Array.isArray(localRoutes) ? localRoutes : [];
         }
 
         async function displayRoutes() {
@@ -231,142 +243,61 @@
             if (!container) return;
             container.innerHTML = '<div class="loading">⏳ Завантаження маршрутів...</div>';
             const routes = await fetchRoutes();
-            if (!routes || routes.length === 0) {
+            if (!routes.length) {
                 container.innerHTML = '<div class="loading">📭 Немає маршрутів. Додайте в адмінці.</div>';
                 return;
             }
             container.innerHTML = routes.slice(0, 6).map(route => `
                 <div class="route-card">
-                    <strong>${route.from_city || route.from} → ${route.to_city || route.to}</strong><br>
-                    🕐 ${route.time} | 💰 ${route.price} грн | ⏱ ${route.duration || '3 год'}<br>
-                    ⭐ ${route.rating || 0}<br>
-                    <button onclick="buyTicket(${route.id})">🎫 Купити</button>
-                    <button onclick="alert('⭐ Додано до вибраного')">⭐ Вибране</button>
+                    <strong>${escapeHtml(route.from_city || route.from)} → ${escapeHtml(route.to_city || route.to)}</strong><br>
+                    🕐 ${escapeHtml(route.time)} | 💰 ${Number(route.price) || 0} грн | ⏱ ${escapeHtml(route.duration || '3 год')}<br>
+                    ⭐ ${Number(route.rating) || 0}<br>
+                    <button onclick="buyTicket(${Number(route.id) || 0})">🎫 Купити</button>
+                    <button onclick="addToFavorites(${Number(route.id) || 0})">⭐ Вибране</button>
                 </div>
             `).join('');
         }
 
-        window.buyTicket = function(routeId) {
-            const user = JSON.parse(localStorage.getItem('current_user'));
+        window.buyTicket = function() {
+            const user = safeParse('current_user', null);
             if (!user) {
-                Swal.fire('Потрібно увійти', '', 'question').then(() => window.location.href = 'login.html');
+                Swal.fire('Потрібно увійти', '', 'question').then(() => { window.location.href = 'login.html'; });
                 return;
             }
-            Swal.fire('✅ Квиток куплено!', 'Перевірте особистий кабінет', 'success');
+            window.location.href = 'schedule.html';
         };
 
-        // ========== СТАТУС КОРИСТУВАЧА ==========
+        window.addToFavorites = function() {
+            Swal.fire('⭐ Додано до вибраного!', '', 'success');
+        };
+
         function showUserStatus() {
-            const user = JSON.parse(localStorage.getItem('current_user'));
+            const user = safeParse('current_user', null);
             const statusDiv = document.getElementById('userStatus');
             if (!statusDiv) return;
-            if (user) {
-                statusDiv.innerHTML = `✅ Ви увійшли як ${user.name} | <a href="profile.html">Кабінет</a> | <button onclick="logout()">Вийти</button>`;
+            if (user && user.name) {
+                statusDiv.innerHTML = `✅ Ви увійшли як ${escapeHtml(user.name)} | <a href="profile.html">Кабінет</a> | <button onclick="logout()">Вийти</button>`;
             } else {
                 statusDiv.innerHTML = `🔒 Не увійшли | <a href="login.html">Увійти</a> | <a href="register.html">Реєстрація</a>`;
             }
         }
         window.logout = function() { localStorage.removeItem('current_user'); location.reload(); };
 
-        // ========== ТЕМНА ТЕМА ==========
+        function syncThemeIcon() {
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+
         function toggleTheme() {
             document.body.classList.toggle('dark');
             localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-        }
-        
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark');
+            syncThemeIcon();
         }
 
-        // ========== ЗАПУСК ==========
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        syncThemeIcon();
         displayRoutes();
         showUserStatus();
-   <script>
-    // Простий годинник (дублюємо для надійності)
-    function showTime() {
-        const now = new Date();
-        const dateEl = document.getElementById('currentDate');
-        const timeEl = document.getElementById('currentTime');
-        
-        const day = now.getDate().toString().padStart(2, '0');
-        const month = (now.getMonth() + 1).toString().padStart(2, '0');
-        const year = now.getFullYear();
-        const hours = now.getHours().toString().padStart(2, '0');
-        const minutes = now.getMinutes().toString().padStart(2, '0');
-        const seconds = now.getSeconds().toString().padStart(2, '0');
-        
-        if (dateEl) dateEl.innerText = day + '.' + month + '.' + year;
-        if (timeEl) timeEl.innerText = hours + ':' + minutes + ':' + seconds;
-    }
-    showTime();
-    setInterval(showTime, 1000);
-</script>
-    <script>
-    console.log('✅ Сайт завантажився');
-    
-    // Тест кнопок
-    document.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            console.log('Натиснуто кнопку:', this.innerText);
-        });
-    });
-    
-    // Тест пошуку
-    window.quickSearch = function() {
-        const from = document.getElementById('quickFrom')?.value;
-        const to = document.getElementById('quickTo')?.value;
-        alert('Пошук: ' + from + ' → ' + to);
-    };
-    
-    window.searchTag = function(from, to) {
-        alert('Тег: ' + from + ' → ' + to);
-    };
-    
-    window.buyTicket = function() {
-        alert('Купівля квитка (тест)');
-    };
-    
-    window.toggleTheme = function() {
-        document.body.classList.toggle('dark');
-        alert('Тема змінена!');
-    };
-    
-    // Заповнюємо маршрути якщо порожньо
-    const container = document.getElementById('popular-routes');
-    if (container && container.innerHTML.includes('Завантаження')) {
-        container.innerHTML = `
-            <div class="route-card">
-                <strong>Київ → Львів</strong><br>
-                🕐 08:00 | 💰 450 грн<br>
-                <button onclick="buyTicket()">🎫 Купити</button>
-                <button onclick="alert('⭐ Вибране')">⭐ Вибране</button>
-            </div>
-            <div class="route-card">
-                <strong>Київ → Одеса</strong><br>
-                🕐 09:30 | 💰 420 грн<br>
-                <button onclick="buyTicket()">🎫 Купити</button>
-                <button onclick="alert('⭐ Вибране')">⭐ Вибране</button>
-            </div>
-        `;
-    }
-</script>
-    <script>
-    // Робоча функція покупки
-    window.buyTicket = function(routeId) {
-        const user = JSON.parse(localStorage.getItem('current_user'));
-        if (!user) {
-            Swal.fire('Потрібно увійти', '', 'question').then(() => {
-                window.location.href = 'login.html';
-            });
-            return;
-        }
-        Swal.fire('✅ Квиток куплено!', 'Перевірте особистий кабінет', 'success');
-    };
-    
-    // Робоча функція вибраного
-    window.addToFavorites = function(routeId) {
-        Swal.fire('⭐ Додано до вибраного!', '', 'success');
-    };
-</script>
+    </script>
 </body>
 </html>
