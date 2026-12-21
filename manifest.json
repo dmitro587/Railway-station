@@ -1,7 +1,7 @@
 {
   "name": "Залізничний вокзал",
   "short_name": "RailWay",
-  "start_url": "/Railway-station/",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#003366",
   "background_color": "#ffffff",
