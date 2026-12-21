@@ -13,31 +13,37 @@
 
         const form = document.getElementById('loginForm');
         const statusEl = document.getElementById('formStatus');
+        const submitBtn = form?.querySelector('button[type="submit"]');
 
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            
-            const payload = {
-                email: form.email.value.trim(),
-                password: form.password.value
-            };
-            
-            const { isValid, errors } = validateLogin(payload);
-            showErrors(form, errors);
-            
-            if (!isValid) return;
-            
-            const result = loginUser(payload.email, payload.password);
-            
-            if (result.success) {
-                showFormStatus(statusEl, '✅ Вхід виконано! Перенаправлення...', false);
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1500);
-            } else {
-                showFormStatus(statusEl, result.error, true);
-            }
-        });
+        if (form && statusEl) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const payload = {
+                    email: form.email.value.trim(),
+                    password: form.password.value
+                };
+
+                const { isValid, errors } = validateLogin(payload);
+                showErrors(form, errors);
+                if (!isValid) return;
+
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    const result = await loginUser(payload.email, payload.password);
+                    if (result?.success) {
+                        showFormStatus(statusEl, '✅ Вхід виконано! Перенаправлення...', false);
+                        setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                    } else {
+                        showFormStatus(statusEl, result?.error || 'Невірний email або пароль', true);
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                } catch {
+                    showFormStatus(statusEl, 'Помилка авторизації', true);
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
     </script>
 </head>
 <body>
@@ -60,28 +66,33 @@
             <h2>🔐 Вхід</h2>
             <form id="loginForm">
                 <div>
-                    <input type="email" id="email" name="email" placeholder="Email" style="width:100%; padding:10px; margin:10px 0">
+                    <input type="email" id="email" name="email" placeholder="Email" required>
                     <div class="field-error" data-error="email" hidden></div>
                 </div>
                 <div>
-                    <input type="password" id="password" name="password" placeholder="Пароль" style="width:100%; padding:10px; margin:10px 0">
+                    <input type="password" id="password" name="password" placeholder="Пароль" required>
                     <div class="field-error" data-error="password" hidden></div>
                 </div>
-                <button type="submit" style="width:100%; padding:10px">Увійти</button>
+                <button type="submit">Увійти</button>
                 <div id="formStatus" class="status" hidden></div>
             </form>
             <p>Немає акаунту? <a href="register.html">Зареєструватися</a></p>
-            <p><a href="forgot-password.html">Забули пароль?</a></p>
         </div>
     </main>
-    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
 
     <script>
+        function syncThemeIcon() {
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
         function toggleTheme() {
             document.body.classList.toggle('dark');
             localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            syncThemeIcon();
         }
-        if(localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        syncThemeIcon();
     </script>
 </body>
 </html>
