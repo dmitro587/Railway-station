@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        .ticket-card { background: linear-gradient(135deg, var(--card) 0%, var(--card) 100%); border-left: 5px solid #0066cc; margin: 15px 0; }
+        .ticket-card { border-left: 5px solid #0066cc; margin: 15px 0; }
         .download-pdf { background: #28a745; margin-top: 10px; }
         .download-pdf:hover { background: #218838; }
         body.dark .ticket-card { border-left-color: #e94560; }
@@ -40,97 +40,120 @@
             <button onclick="logout()" style="background: #666;">🚪 Вийти</button>
         </div>
     </main>
-    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
 
     <script>
+        function safeParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function getCombinedTickets(user) {
+            const userTickets = Array.isArray(user?.tickets) ? user.tickets : [];
+            const globalTickets = safeParse('user_tickets', []);
+            const map = new Map();
+            [...userTickets, ...(Array.isArray(globalTickets) ? globalTickets : [])].forEach((t, i) => {
+                const key = t.id ?? `idx-${i}`;
+                if (!map.has(key)) {
+                    map.set(key, { ...t, seat: t.seat || ((i % 32) + 1) });
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function formatCreatedAt(user) {
+            if (user.createdAt) return escapeHtml(user.createdAt);
+            const ts = Number(user.id);
+            if (Number.isFinite(ts) && ts > 0) return new Date(ts).toLocaleDateString('uk-UA');
+            return '—';
+        }
+
         function loadProfile() {
-            const user = JSON.parse(localStorage.getItem('current_user'));
+            const user = safeParse('current_user', null);
             if (!user) {
                 window.location.href = 'login.html';
                 return;
             }
-            
-            const totalSpent = (user.tickets || []).reduce((sum, t) => sum + t.price, 0);
-            
+
+            const tickets = getCombinedTickets(user);
+            const totalSpent = tickets.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+
             document.getElementById('profileInfo').innerHTML = `
                 <div class="route-card">
-                    <h3>Вітаємо, ${user.name}!</h3>
-                    <p>📧 ${user.email}</p>
-                    <p>🆔 ID: ${user.id}</p>
-                    <p>📅 Дата реєстрації: ${user.createdAt || new Date(user.id).toLocaleDateString()}</p>
-                    <p>🎫 Всього квитків: <strong>${user.tickets?.length || 0}</strong></p>
+                    <h3>Вітаємо, ${escapeHtml(user.name || 'Користувач')}!</h3>
+                    <p>📧 ${escapeHtml(user.email || '—')}</p>
+                    <p>🆔 ID: ${escapeHtml(user.id ?? '—')}</p>
+                    <p>📅 Дата реєстрації: ${formatCreatedAt(user)}</p>
+                    <p>🎫 Всього квитків: <strong>${tickets.length}</strong></p>
                     <p>💰 Витрачено всього: <strong>${totalSpent} грн</strong></p>
                 </div>
             `;
-            
+
             const ticketsDiv = document.getElementById('myTickets');
-            if (user.tickets && user.tickets.length > 0) {
-                ticketsDiv.innerHTML = user.tickets.slice().reverse().map((t, idx) => `
-                    <div class="route-card ticket-card" id="ticket-${t.id}">
-                        <strong>${t.from} → ${t.to}</strong><br>
-                        📅 ${t.date} | 🕐 ${t.time || '08:00'} | 💺 Місце: ${t.seat || Math.floor(Math.random()*32)+1}<br>
-                        💰 ${t.price} грн<br>
-                        <div id="qrcode-${t.id}" style="margin-top: 10px;"></div>
-                        <button onclick="downloadTicketPDF(${t.id})" class="download-pdf">📄 Скачати PDF-квиток</button>
+            if (tickets.length > 0) {
+                ticketsDiv.innerHTML = tickets.slice().reverse().map(t => `
+                    <div class="route-card ticket-card" id="ticket-${Number(t.id)}">
+                        <strong>${escapeHtml(t.from)} → ${escapeHtml(t.to)}</strong><br>
+                        📅 ${escapeHtml(t.date)} | 🕐 ${escapeHtml(t.time || '08:00')} | 💺 Місце: ${Number(t.seat) || 1}<br>
+                        💰 ${Number(t.price) || 0} грн<br>
+                        <div id="qrcode-${Number(t.id)}" style="margin-top: 10px;"></div>
+                        <button onclick="downloadTicketPDF(${Number(t.id)})" class="download-pdf">📄 Скачати PDF-квиток</button>
                     </div>
                 `).join('');
-                
-                user.tickets.forEach(t => {
+
+                tickets.forEach(t => {
+                    const target = document.getElementById(`qrcode-${Number(t.id)}`);
+                    if (!target || typeof QRCode === 'undefined') return;
                     try {
-                        new QRCode(document.getElementById(`qrcode-${t.id}`), {
-                            text: `КВИТОК: ${t.from}→${t.to} ${t.date} ${t.time || '08:00'} Місце:${t.seat || '?'} Ціна:${t.price}грн`,
+                        new QRCode(target, {
+                            text: `КВИТОК: ${t.from}->${t.to} ${t.date} ${t.time || '08:00'} Місце:${t.seat || 1} Ціна:${t.price || 0}грн`,
                             width: 120,
                             height: 120
                         });
-                    } catch(e) { console.log('QR error'); }
+                    } catch {}
                 });
             } else {
                 ticketsDiv.innerHTML = '<div class="route-card"><p>🎫 У вас ще немає квитків. Перейдіть до <a href="schedule.html">розкладу</a>, щоб купити перший квиток!</p></div>';
             }
         }
-        
-        // Справжній PDF-квиток
+
         window.downloadTicketPDF = function(ticketId) {
-            const user = JSON.parse(localStorage.getItem('current_user'));
-            const ticket = user.tickets.find(t => t.id === ticketId);
-            if(ticket) {
-                const element = document.createElement('div');
-                element.innerHTML = `
-                    <div style="font-family: 'Segoe UI', Arial; padding: 20px; max-width: 450px; margin: auto; border: 3px solid #0066cc; border-radius: 15px; background: white; color: #333;">
-                        <div style="text-align: center;">
-                            <h2 style="color: #0066cc; margin: 0;">🚆 ЗАЛІЗНИЧНИЙ КВИТОК</h2>
-                            <p style="color: #666; font-size: 12px;">Електронний квиток</p>
-                        </div>
-                        <hr style="border-color: #0066cc;">
-                        <div style="display: flex; justify-content: space-between; margin: 15px 0;">
-                            <div><strong>📅 Дата:</strong><br>${ticket.date}</div>
-                            <div><strong>🕐 Час:</strong><br>${ticket.time || '08:00'}</div>
-                            <div><strong>💺 Місце:</strong><br>${ticket.seat || Math.floor(Math.random()*32)+1}</div>
-                        </div>
-                        <div style="background: #f0f2f5; padding: 15px; border-radius: 10px; text-align: center; margin: 15px 0;">
-                            <strong>${ticket.from}</strong> → <strong>${ticket.to}</strong>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; margin-top: 15px;">
-                            <div><strong>💰 Ціна:</strong><br>${ticket.price} грн</div>
-                            <div><strong>🎫 ID квитка:</strong><br>${ticket.id}</div>
-                        </div>
-                        <hr>
-                        <p style="text-align: center; font-size: 11px; color: #666;">Пред'явіть цей квиток контролеру<br>Приємної поїздки!</p>
-                    </div>
-                `;
-                html2pdf().from(element).set({ 
-                    margin: 0.5, 
-                    filename: `ticket_${ticket.from}_to_${ticket.to}_${ticket.date}.pdf`,
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, letterRendering: true },
-                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-                }).save();
-                
-                Swal.fire('✅ Готово!', 'Файл PDF завантажується...', 'success');
-            }
+            const user = safeParse('current_user', null);
+            if (!user) return;
+            const ticket = getCombinedTickets(user).find(t => Number(t.id) === Number(ticketId));
+            if (!ticket) return;
+
+            const element = document.createElement('div');
+            element.innerHTML = `
+                <div style="font-family: 'Segoe UI', Arial; padding: 20px; max-width: 450px; margin: auto; border: 3px solid #0066cc; border-radius: 15px; background: white; color: #333;">
+                    <h2 style="color: #0066cc; text-align: center; margin: 0;">🚆 ЗАЛІЗНИЧНИЙ КВИТОК</h2>
+                    <hr style="border-color: #0066cc;">
+                    <p><strong>Маршрут:</strong> ${escapeHtml(ticket.from)} → ${escapeHtml(ticket.to)}</p>
+                    <p><strong>Дата:</strong> ${escapeHtml(ticket.date)} | <strong>Час:</strong> ${escapeHtml(ticket.time || '08:00')}</p>
+                    <p><strong>Місце:</strong> ${Number(ticket.seat) || 1} | <strong>Ціна:</strong> ${Number(ticket.price) || 0} грн</p>
+                    <p><strong>ID квитка:</strong> ${escapeHtml(ticket.id)}</p>
+                </div>
+            `;
+            html2pdf().from(element).set({
+                margin: 0.5,
+                filename: `ticket_${ticket.id}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            }).save();
+            Swal.fire('✅ Готово!', 'Файл PDF завантажується...', 'success');
         };
-        
-        // Очистити всі квитки
+
         window.clearAllTickets = function() {
             Swal.fire({
                 title: 'Очистити всі квитки?',
@@ -141,23 +164,26 @@
                 confirmButtonText: 'Так, очистити',
                 cancelButtonText: 'Скасувати'
             }).then(result => {
-                if(result.isConfirmed) {
-                    const user = JSON.parse(localStorage.getItem('current_user'));
+                if (!result.isConfirmed) return;
+                const user = safeParse('current_user', null);
+                localStorage.setItem('user_tickets', JSON.stringify([]));
+                if (user) {
                     user.tickets = [];
                     localStorage.setItem('current_user', JSON.stringify(user));
-                    
-                    const users = JSON.parse(localStorage.getItem('railway_users') || '[]');
+                    const users = safeParse('railway_users', []);
                     const idx = users.findIndex(u => u.id === user.id);
-                    if(idx !== -1) users[idx] = user;
-                    localStorage.setItem('railway_users', JSON.stringify(users));
-                    
-                    Swal.fire('✅ Очищено!', 'Всі квитки видалені', 'success').then(() => loadProfile());
+                    if (idx !== -1) {
+                        users[idx] = user;
+                        localStorage.setItem('railway_users', JSON.stringify(users));
+                    }
                 }
+                Swal.fire('✅ Очищено!', 'Всі квитки видалені', 'success').then(loadProfile);
             });
         };
-        
+
         function changePassword() {
-            const user = JSON.parse(localStorage.getItem('current_user'));
+            const user = safeParse('current_user', null);
+            if (!user) return;
             Swal.fire({
                 title: '🔑 Зміна пароля',
                 html: `
@@ -169,59 +195,53 @@
                     const oldPass = document.getElementById('oldPass').value;
                     const newPass = document.getElementById('newPass').value;
                     const confirmPass = document.getElementById('confirmPass').value;
-                    
-                    if(oldPass !== user.password) {
-                        Swal.showValidationMessage('❌ Старий пароль невірний');
-                        return false;
-                    }
-                    if(newPass.length < 4) {
-                        Swal.showValidationMessage('❌ Новий пароль повинен мати не менше 4 символів');
-                        return false;
-                    }
-                    if(newPass !== confirmPass) {
-                        Swal.showValidationMessage('❌ Нові паролі не співпадають');
-                        return false;
-                    }
+                    if (oldPass !== user.password) { Swal.showValidationMessage('❌ Старий пароль невірний'); return false; }
+                    if (newPass.length < 4) { Swal.showValidationMessage('❌ Мінімум 4 символи'); return false; }
+                    if (newPass !== confirmPass) { Swal.showValidationMessage('❌ Паролі не співпадають'); return false; }
                     return newPass;
                 }
             }).then(result => {
-                if(result.isConfirmed) {
-                    user.password = result.value;
-                    localStorage.setItem('current_user', JSON.stringify(user));
-                    
-                    const users = JSON.parse(localStorage.getItem('railway_users') || '[]');
-                    const idx = users.findIndex(u => u.id === user.id);
-                    if(idx !== -1) users[idx] = user;
+                if (!result.isConfirmed) return;
+                user.password = result.value;
+                localStorage.setItem('current_user', JSON.stringify(user));
+                const users = safeParse('railway_users', []);
+                const idx = users.findIndex(u => u.id === user.id);
+                if (idx !== -1) {
+                    users[idx] = user;
                     localStorage.setItem('railway_users', JSON.stringify(users));
-                    
-                    Swal.fire('✅ Успіх!', 'Пароль змінено!', 'success');
                 }
+                Swal.fire('✅ Успіх!', 'Пароль змінено!', 'success');
             });
         }
-        
+
         function logout() {
             Swal.fire({
                 title: 'Вийти?',
-                text: 'Ви будете перенаправлені на головну сторінку',
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonText: 'Так, вийти',
                 cancelButtonText: 'Скасувати'
             }).then(result => {
-                if(result.isConfirmed) {
+                if (result.isConfirmed) {
                     localStorage.removeItem('current_user');
                     window.location.href = 'index.html';
                 }
             });
         }
-        
+
+        function syncThemeIcon() {
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.innerText = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        }
+
         function toggleTheme() {
             document.body.classList.toggle('dark');
             localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            syncThemeIcon();
         }
-        
-        if(localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
-        
+
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        syncThemeIcon();
         loadProfile();
     </script>
 </body>
